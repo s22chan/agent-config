@@ -32,6 +32,11 @@ Make each commit describe its final diff as if read fresh on the target branch.
   body at 72 columns.
 - Use plain, concrete language. Prefer short sentences and familiar words;
   keep technical terms only when they name the concept precisely.
+- In any commit, define a term the change introduces, such as a category,
+  label, state, or mode, in the body before using it, in words a reader who has
+  not seen the diff can follow. When the change adds a closed set of values,
+  such as an enum or a fixed list of labels, state the condition for each value,
+  one item per value.
 - When a commit fixes a failure, write the opening for a maintainer who knows
   the language and tooling but not this component. First say what the affected
   part does and what it is for, then name the setting or rule that went wrong.
@@ -144,6 +149,10 @@ Make each commit describe its final diff as if read fresh on the target branch.
   project-specific name before explaining it, gives a measurement before the
   events it measures, or states a fact about a component that neither the diff
   nor the notes support.
+- Fail verification when the body uses a term the change introduces without
+  defining it, or when a closed set of values the diff adds has a value whose
+  condition the body does not state. Compare the body against each added value, not
+  against the diff's overall purpose.
 - Before committing, list every capitalized or code-formatted name in the
   message and search the staged diff and working notes for each exact string.
   Replace or remove any name that is not found.
