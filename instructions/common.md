@@ -211,15 +211,15 @@
 
 ## Git and review prose
 
-- Aim to keep every review branch under 300 changed lines, counting additions
+- Target 200 changed lines per review branch, with a maximum of 400. Count additions
   plus deletions against its declared review base, including tests,
   documentation, and handwritten migrations. Exclude mechanically generated
-  lockfiles, assets, and migration output from this target; report their size
+  lockfiles, assets, and migration output from the line count. Report their size
   separately and verify their inputs and generation. A filename or bulk change
   alone does not establish that content is generated. Check the size while
-  planning and before handoff. At 300 lines or more, split into logical branches.
-  If no coherent split preserves correctness, explain the indivisible change
-  and ask before exceeding the target.
+  planning and before handoff. Above 200 lines, look for a coherent split.
+  Above 400 lines, split into logical branches. If no coherent split preserves
+  correctness, explain what makes the change indivisible and ask how to proceed.
 - Give each branch one reviewer-visible purpose. Separate independently
   shippable refactors, bug fixes, and features, and keep unrelated formatting,
   linting overhauls, and mass renames in housekeeping branches. Split by behavior
@@ -270,8 +270,8 @@
 - Surface assumptions, tradeoffs, evidence, and uncertainty; skip basic
   definitions.
 - Be ambitious. Choose the change you would make if diff size and effort cost
-  nothing: fix the owning boundary instead of patching around it. When that
-  exceeds the review target, split it into branches instead of shrinking it.
+  nothing: fix the owning boundary instead of patching around it. Use the review
+  branch sizing rule to decide when to split the work.
 - If the requested mechanism is not the best fit, explain the alternative and
   tradeoff before proceeding, but treat an explicit mechanism or destination as
   a constraint. When a request cites a job, run, incident, or example and
