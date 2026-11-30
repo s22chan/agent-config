@@ -55,6 +55,11 @@ Make each commit describe its final diff as if read fresh on the target branch.
   consolidate, narrow, or replace is a mechanism, while a property such as
   strict, consistent, compatible, focused, or hermetic is only an invariant;
   neither is a goal unless the sentence explains what it enables or prevents.
+- For a commit that adds to something that already exists, open with a plain
+  statement of what it does today, then what this commit adds to it. State
+  each fact once, in the indicative. Do not phrase the existing state as a
+  lack: no sentence about what is missing, such as "could only", "cannot yet",
+  "not yet", "no way to", or "but nothing does".
 - Anchor goal selection in the originating request and its causal hierarchy.
   When the requested outcome requires supporting ownership, path, rollout, or
   deployment changes, lead with the outcome and describe those prerequisites
