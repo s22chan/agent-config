@@ -107,7 +107,11 @@ For persistent state, exercise the complete lifecycle:
   unless those properties are themselves consumed.
 - Do not permanently pin client/session construction, cache hits, pooling, or
   multiplicity solely because fewer calls seem faster. Keep such a test only
-  for a measured budget, quota, side effect, or changed supported outcome.
+  for a quota, side effect, or changed supported outcome, or a measured budget
+  whose breach breaks supported behavior, such as exceeding a timeout or rate
+  limit. When exceeding a measured value only makes an operation slower within
+  its limits, or the value depends on the server or environment, record the
+  measurement at the setting that owns it and do not pin it in a test.
 
 ## Construct decisive cases
 
