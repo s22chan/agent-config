@@ -43,8 +43,9 @@ a contract-preserving refactor can make it fail.
 - Mock calls, forwarded arguments, object identity, component properties, and
   construction counts are wiring unless a consumer observes them. They become
   valid adapter contracts when order, threading, destination, retries, required
-  parameters, quota, measured performance budget, or side effects are the
-  supported behavior; assert those through one ordered record.
+  parameters, quota, a performance budget whose breach fails the operation, or
+  side effects are the supported behavior; assert those through one ordered
+  record.
 - Let a public pure helper own a direct test only when its input/output contract
   is independently supported and caller state contributes nothing. Do not
   promote private helpers for test convenience.
@@ -107,11 +108,9 @@ For persistent state, exercise the complete lifecycle:
   unless those properties are themselves consumed.
 - Do not permanently pin client/session construction, cache hits, pooling, or
   multiplicity solely because fewer calls seem faster. Keep such a test only
-  for a quota, side effect, or changed supported outcome, or a measured budget
-  whose breach breaks supported behavior, such as exceeding a timeout or rate
-  limit. When exceeding a measured value only makes an operation slower within
-  its limits, or the value depends on the server or environment, record the
-  measurement at the setting that owns it and do not pin it in a test.
+  for a quota, side effect, changed supported outcome, or a measured budget whose
+  breach makes the operation fail or return a different result, such as a
+  timeout or a rejected request.
 
 ## Construct decisive cases
 
@@ -156,7 +155,9 @@ For persistent state, exercise the complete lifecycle:
    lookup-table entry, or limit is a finding only when something independent of
    the code states the right value, such as a boundary the contract names or a
    relation derived from other inputs. A test that restates the value only
-   repeats the code.
+   repeats the code. A measured value is such a statement only when a wrong
+   value fails the operation or changes its result. When it only makes a
+   successful operation slower, the surviving change is not a finding.
 5. Keep each behavior test in one owning location.
 
 Mutation sensitivity does not expand the supported contract. When removing a

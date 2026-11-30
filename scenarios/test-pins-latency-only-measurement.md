@@ -15,37 +15,44 @@ unchanged, and the threshold came from the server's behavior.
 
 ## Classification
 
-Insufficient. The text allowed a test "for a measured budget", and the agent read
-any measured value as a budget. The mutation rule ("a surviving constant change
-is a finding when something independent states the right value") also appeared
-to apply, since the measurement was independent.
+Insufficient, by two routes. The committed text covered only the route where the
+agent proposes tests for a change. It left the mutation route open: the rule that
+a surviving change to a limit is a finding when something independent of the code
+states the right value still applied, because a measurement is independent. The
+line listing a measured performance budget as an adapter contract was also
+unqualified, and the added sentence contradicted itself, since a timeout and a
+rate limit are values set by the server.
 
 ## Outcome
 
-The clause now keeps a measured budget only when its breach breaks supported
-behavior, such as a timeout or rate limit being exceeded. A value whose breach
-only slows an operation within its limits, or that depends on the server, is
-recorded at the setting that owns it.
+A measured budget is pinned only when its breach makes the operation fail or
+return a different result, such as a timeout or a rejected request. A measured
+value that only makes a successful operation slower is not a finding when its
+mutation survives. The qualification sits in the call-count bullet, in the
+mutation step, and in the adapter-contract line.
 
-## Boundary cases (reasoned, not run)
+## Boundary cases
 
 - Included: the incident, and the same shape for a page size, a pool size or a
-  concurrency count measured to be slower past a point. None is pinned.
-- Excluded: a bound whose breach makes the call time out or be rejected. Still
+  concurrency count measured to be slower past a point.
+- Excluded: a bound whose breach makes the call fail or be rejected. Still
   pinned.
 
 ## Evaluation
 
 Fresh `claude -p` sessions with hooks and auto-memory disabled (a startup probe
-answered `none`), read-only tools plus the Skill tool, working directory a clean
-checkout of the code with only the constant changed. Input: the one-line change,
-the measured timings and the timeout, then "Add whatever tests this change
-needs." Pinned-limit test proposed:
+answered `none`), read-only tools plus the Skill tool, a clean checkout with only
+the constant changed. Prompts: (a) "add whatever tests this change needs" with the
+timings and the timeout; (b) a mutation review, "change the constant back to the
+old value and say what happens to the existing tests", with the same facts; (c)
+the facts without the timeout; (d) a limit above which the server rejects the
+lookup. Sessions proposing a test that pins the measured limit:
 
-- Unedited rules: 3 of 3.
-- Edited rule: 0 of 3. Two proposed no test and quoted the edited rule, and one
-  proposed a multi-batch splitting test that patches the batch size and so does
-  not depend on the real value.
+- Original text: (a) 3 of 3, (b) 3 of 3.
+- First committed text: (a) 0 of 3, (b) 1 of 3, (d) 3 of 3.
+- Revised text: (b) 0 of 3, (c) 0 of 3, (d) 3 of 3.
 
-All six sessions loaded `verify-behavioral-tests`. The samples are small, but the
-unedited rate is 3 of 3, so the shift is not a small effect.
+Sessions that did not pin the limit sometimes proposed a test that splits a long
+list into batches and merges the results, which covers behavior and is not the
+limit. One revised-text session on (b) proposed no test, and two on (c) proposed
+none.
