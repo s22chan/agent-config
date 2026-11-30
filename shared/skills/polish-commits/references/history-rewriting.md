@@ -83,6 +83,12 @@ work belongs in an existing branch commit or has its own reviewer-visible goal.
   separately without leaving an earlier commit inaccurate or incomplete, or
   when the owning history is merged or otherwise outside the rewrite scope.
   File overlap and general cleanup do not establish ownership by themselves.
+- A commit that adds a mode, option or output path to an entry point that an
+  earlier unmerged commit introduced is not standalone when it rewrites that
+  entry point's control flow, even if the mode is reviewable on its own. Write
+  the entry point once, with its final modes, in the commit that introduces it.
+  Place a mode that only previews or dry-runs the functionality after that
+  functionality, or omit it. Split for size at other seams.
 - If the user explicitly requires additive history or forbids rewriting,
   preserve that constraint after reporting the ownership tradeoff. Describe a
   resulting follow-up as a constrained boundary, not as independently
