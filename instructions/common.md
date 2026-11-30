@@ -211,15 +211,17 @@
 
 ## Git and review prose
 
-- Target 200 changed lines per review branch, with a maximum of 400. Count additions
-  plus deletions against its declared review base, including tests,
+- Target 200 changed lines per review branch, with a maximum of 400. Count
+  additions plus deletions against its declared review base, including tests,
   documentation, and handwritten migrations. Exclude mechanically generated
-  lockfiles, assets, and migration output from the line count. Report their size
-  separately and verify their inputs and generation. A filename or bulk change
-  alone does not establish that content is generated. Check the size while
-  planning and before handoff. Above 200 lines, look for a coherent split.
-  Above 400 lines, split into logical branches. If no coherent split preserves
-  correctness, explain what makes the change indivisible and ask how to proceed.
+  lockfiles, assets, and migration output from the line count. Report their
+  size separately and verify their inputs and generation. Also exclude scenario
+  records, the replayable incident files kept under `scenarios/`, and report
+  their size separately. A filename or bulk change alone does not establish
+  that content is generated. Check the size while planning and before handoff.
+  Above 200 lines, look for a coherent split. Above 400 lines, split into
+  logical branches. If no coherent split preserves correctness, explain what
+  makes the change indivisible and ask how to proceed.
 - Give each branch one reviewer-visible purpose. Separate independently
   shippable refactors, bug fixes, and features, and keep unrelated formatting,
   linting overhauls, and mass renames in housekeeping branches. Split by behavior
