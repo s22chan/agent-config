@@ -179,6 +179,16 @@ tags.
   per observable output or effect: its authority and invariant, semantic inputs,
   consumer, state lifetime, and failure representation. A shared record, module,
   or configuration object does not establish one governing decision.
+- When a change adds, moves, or newly reaches a distributed startup operation,
+  trace the affected launch path through its first use of the changed behavior.
+  Include earlier setup and existing dependency calls that determine which
+  participants enter the operation or what state they must agree on. Quote the
+  relevant caller and implementation lines. When the launch path or its earlier
+  setup is missing, trace callers back from the changed operation and add the
+  relevant paths to the scope index. Use that list to locate evidence and select
+  excerpts for the decision at hand. When the caller is established, follow
+  the unresolved calls into their implementations. Record each exact link the
+  available source cannot establish.
 - When changed code sends or receives values across a process or service
   boundary, or serializes values for storage, trace the shipped representation
   before dispatch: application objects, selected serializer and format version,
@@ -233,6 +243,12 @@ tags.
 Apply the global failed-tool policy. In this report-only workflow, a second
 failure in the same class is an evidence gap unless a materially different
 method remains.
+
+When a lane requests a specific missing link in distributed startup, supply
+the relevant source to that reviewer and ask it to reassess the open check.
+Replace lower-priority excerpts as needed to keep the packet within its
+existing limit. Record the gap when the source is unavailable or cannot
+resolve the question.
 
 Grade severity from the defect present in the audited revision. A surviving
 mutation establishes a detector's blind spot; it does not establish that the
