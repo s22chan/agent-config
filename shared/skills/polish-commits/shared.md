@@ -37,37 +37,57 @@ Make each commit describe its final diff as if read fresh on the target branch.
   not seen the diff can follow. When the change adds a closed set of values,
   such as an enum or a fixed list of labels, state the condition for each value,
   one item per value.
-- When a commit fixes a failure, write the opening for a maintainer who knows
-  the language and tooling but not this component. First say what the affected
-  part does and what it is for, then name the setting or rule that went wrong.
-  Take that description only from the diff or the working notes; when they do
-  not say what the component does, do not describe it. Write each component,
-  resource, and setting name exactly as the diff or notes spell it. Explain each
-  project-specific name where it first appears. Tell the failure as a sequence
-  of events with concrete values, and give measurements after it. When no
-  failure was observed, state the condition that triggers it and mark each value
-  as expected, not measured. Any other commit needs at most one sentence of
-  purpose.
-- Before describing mechanics, state why the commit should exist in terms of
-  the concrete benefit or avoided failure for a user, operator, reviewer, or
-  maintainer. Name the observable outcome, supported contract, or maintenance
-  consequence that matters downstream. A code action such as simplify, remove,
-  consolidate, narrow, or replace is a mechanism, while a property such as
-  strict, consistent, compatible, focused, or hermetic is only an invariant;
-  neither is a goal unless the sentence explains what it enables or prevents.
-- For a commit that adds to something that already exists, open with a plain
-  statement of what it does today, then what this commit adds to it. State
-  each fact once, in the indicative. Do not phrase the existing state as a
-  lack: no sentence about what is missing, such as "could only", "cannot yet",
-  "not yet", "no way to", or "but nothing does".
+- Open the body with the reason the commit exists. The reason takes one of
+  three forms, chosen by what the commit does. Write that form and nothing
+  else in the opening paragraph.
+  - A commit that fixes a failure opens with the failure. Write for a
+    maintainer who knows the language and tooling but not this component.
+    First say what the affected part does and what it is for, then name the
+    setting or rule that went wrong. Take that description only from the diff
+    or the working notes; when they do not say what the component does, do not
+    describe it. Write each component, resource, and setting name exactly as
+    the diff or notes spell it. Explain each project-specific name where it
+    first appears. Tell the failure as a sequence of events with concrete
+    values, and give measurements after it. When no failure was observed,
+    state the condition that triggers it and mark each value as expected, not
+    measured.
+  - A commit that adds to something that already exists, such as a new option,
+    mode, output, or caller, opens with two sentences. Then end the paragraph.
+    The first sentence names what the addition is built on and says what that
+    does today. Name it as the existing function, command, option, or section
+    that the new code calls or extends, or as the earlier commit that added
+    it. The second sentence begins "This commit" and says what the commit adds
+    to it, naming the added thing as the diff spells it. Each sentence states
+    what something does, in the indicative. The two facts are the whole reason:
+    a reader who knows what was there and what was added needs no sentence
+    about what was absent before or what the addition makes possible. For
+    example:
+
+        `export_report` writes the monthly report as a CSV file. This
+        commit adds `--compress`, which writes the same file gzipped.
+
+        a1b2c3d added retries to the upload client. This commit adds a
+        `max_wait` setting, which caps the total time spent retrying.
+
+    How the addition is turned on, its defaults, and its mechanics start in
+    the next paragraph.
+  - Any other commit, including a refactor or a test-only change, opens with
+    one sentence of purpose. Name the concrete benefit or avoided failure for
+    a user, operator, reviewer, or maintainer: the observable outcome,
+    supported contract, reliable signal, or maintenance consequence that
+    matters downstream. A code action such as simplify, remove, consolidate,
+    narrow, or replace is a mechanism, while a property such as strict,
+    consistent, compatible, focused, or hermetic is only an invariant; neither
+    is a goal unless the sentence explains what it enables or prevents.
+    Cleanup itself is not a reason.
 - Anchor goal selection in the originating request and its causal hierarchy.
   When the requested outcome requires supporting ownership, path, rollout, or
   deployment changes, lead with the outcome and describe those prerequisites
   as mechanism or context. Do not promote a secondary migration to the goal
   because it touches more files or makes a convenient narrative.
-- Use one causal order in the body: first state the concrete problem or goal
-  and its consequence; then explain the shipped solution and why it addresses
-  that problem; then report verified results and their scope; finally list the
+- Use one causal order in the body: first the opening; then explain the
+  shipped solution and why it addresses the failure or serves the purpose the
+  opening gave; then report verified results and their scope; finally list the
   owning checks. Do not state a benchmark delta before the reader knows what
   change produced it. Include relevant preconditions, triggers, failures, and
   resulting invariants where they support that sequence. Remove draft,
@@ -88,9 +108,6 @@ Make each commit describe its final diff as if read fresh on the target branch.
   connect it to the operational consequence. Do not reduce the motivation to
   generic coverage, correctness, cleanup, or hardening, and omit reviewer or
   tool identity when it adds no causal evidence.
-- Give refactors and test-only changes the same explicit goal. Name the
-  supported behavior, ownership boundary, reliable signal, or maintenance
-  obligation improved by the change; do not use cleanup itself as the reason.
 - Scope every claim to verified behavior. Cite the owning behavioral test,
   benchmark, or other direct check that establishes it; otherwise identify the
   evidence as not run or the claim as unverified.
@@ -128,10 +145,12 @@ Make each commit describe its final diff as if read fresh on the target branch.
   against its parent with `git diff --cached HEAD^`, including changed paths,
   rather than only the delta staged since the previous amendment. Make a
   behavior-to-message ledger for each independently observable final outcome:
-  map it to a body sentence or record why it is immaterial. Preserve still-true
-  claims from the existing body; revise or omit them only when the final
-  candidate invalidates them or makes them immaterial. Fail verification on an
-  unexplained omission.
+  map it to a body sentence or record why it is immaterial. Preserve the
+  still-true facts of the existing body, not its wording or order: write the
+  opening again in the form for the commit's kind, then place each kept fact
+  where the causal order puts it. Drop a fact only when the final candidate
+  invalidates it or makes it immaterial. Fail verification on an unexplained
+  omission.
 - Before finalizing a commit or rewritten series, discover the repository's
   formatter and pre-commit entry point. Run every hook that applies to the
   changed files through that exact entry point (for example,
@@ -161,8 +180,15 @@ Make each commit describe its final diff as if read fresh on the target branch.
 - Before committing, list every capitalized or code-formatted name in the
   message and search the staged diff and working notes for each exact string.
   Replace or remove any name that is not found.
-- Fail verification when the opening body paragraph does not answer why the
-  commit should land, or when it only restates the subject, edited symbols,
+- For a commit that adds to something that already exists, count the sentences
+  in the opening paragraph and read each one's main clause. Fail verification
+  unless there are exactly two, the first says what an existing named thing
+  does, and the second begins "This commit" and names what was added. Fail
+  when either sentence says what something does not do, or carries a clause
+  joined by "but" or "so".
+- For a commit that neither fixes a failure nor adds to something existing,
+  fail verification when the opening sentence does not answer why the commit
+  should land, or when it only restates the subject, edited symbols,
   implementation actions, desired properties, or compatibility boundaries.
   Require it to name a concrete downstream benefit or avoided failure and to
   remain meaningful before the reader knows how the diff implements it. Phrases
