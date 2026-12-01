@@ -14,6 +14,12 @@ action is needed. Give each arm its own run with only the prompt the evaluation
 allows, confirm from its output that it loaded the edited rule (or, for the
 unedited arm, did not), and use `--allowedTools` to keep it read-only.
 
+Run every arm with `--model opus --effort high`, the model and effort the audit
+reviewers use, whatever model the current session runs on. Confirm the model
+from `message.model` in the run's `stream-json` output. A result from another
+model does not count toward an arm: the same unedited rules can pass on one
+model and fail on another.
+
 A new session still runs this machine's session-start hooks and loads its
 auto-memory, which inject handoff and memory notes that can hold the incident,
 its fix, or this evaluation's earlier results. Start every arm with
