@@ -7,7 +7,12 @@ A symbol is a name with an underscore or an uppercase letter that the repository
 defines as a `def` or `class`. Everything else passes: literals, phrases, config
 and docs, non-Python globs, and names the repository does not define (keyword
 arguments, library methods). Lexical, not a shell parser: a call it cannot parse
-is allowed. Set LSP_FIRST_GUARD=off to disable.
+is allowed.
+
+Each symbol is denied once per session. A repeat of the search passes, so a
+session whose LSP cannot answer is delayed by one call. Set LSP_FIRST_GUARD=off
+to disable, and S22CHAN_LSP_GUARD_STATE to change where the denied symbols are
+recorded.
 """
 
 import json
@@ -16,6 +21,7 @@ import re
 import shlex
 import subprocess
 import sys
+from pathlib import Path
 
 NON_CODE_EXT = (
     "md|txt|log|json|jsonl|yaml|yml|toml|ini|cfg|env|csv|tsv|sql|sh|css|html|xml|rst|lock"
@@ -103,13 +109,36 @@ def deny(symbols):
         f"LSP-first: `{names}` is a Python symbol. {advice} Text search matches "
         "same-named functions, comments and strings, and truncates its output, so a "
         "caller list from it is incomplete. To search for the text itself, quote a "
-        "phrase or restrict the search to non-Python files."
+        "phrase or restrict the search to non-Python files. Each symbol is denied "
+        "once per session: repeat this search only when the LSP cannot answer."
     )
     print(json.dumps({"hookSpecificOutput": {
         "hookEventName": "PreToolUse",
         "permissionDecision": "deny",
         "permissionDecisionReason": reason,
     }}))
+
+
+def record_denied_symbols(symbols, session_id):
+    """Record the symbols as denied for the session; return whether any was new."""
+    state = Path(os.environ.get("S22CHAN_LSP_GUARD_STATE", Path.home() / ".claude" / "lsp-first-guard"))
+    record = state / session_id
+    names = {name for name, _ in symbols}
+    try:
+        seen = set(record.read_text().split())
+    except OSError:
+        seen = set()
+    if names <= seen:
+        return False
+    state.mkdir(parents=True, exist_ok=True)
+    with record.open("a") as file:
+        file.write("".join(f"{name}\n" for name in sorted(names - seen)))
+    return True
+
+
+def deny_first_search(symbols, session_id):
+    if record_denied_symbols(symbols, session_id):
+        deny(symbols)
 
 
 SHELL_PUNCTUATION = set("();<>|&")
@@ -187,6 +216,7 @@ def main():
     except Exception:
         return
     cwd = data.get("cwd") or os.getcwd()
+    session_id = str(data.get("session_id", "unknown"))
     tool, tool_input = data.get("tool_name"), data.get("tool_input") or {}
     searches = []
     if tool == "Grep":
@@ -198,7 +228,7 @@ def main():
         for part in re.split(r"[*?/\\{},\[\]]+", glob):
             name = re.sub(r"\.py$", "", part)
             if name and is_symbol(name, cwd) and not targets_non_python(None, None, [part]):
-                deny([(name, False)])
+                deny_first_search([(name, False)], session_id)
                 return
         return
     elif tool == "Bash":
@@ -208,7 +238,7 @@ def main():
             continue
         symbols = pattern_symbols(pattern, cwd)
         if symbols:
-            deny(symbols)
+            deny_first_search(symbols, session_id)
             return
 
 

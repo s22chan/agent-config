@@ -103,3 +103,20 @@ lexical: a search built inside a variable or a script file is not seen.
 
 Hook added to the sources and not activated: `~/agent-config/bootstrap.sh` links
 it and writes the registration into `~/.claude/settings.json`.
+
+## Follow-up: each symbol denied once per session
+
+Trigger. No observed incident. The user asked whether the once-per-session
+denial of the workflow gate could apply to the LSP guard, and then asked for
+"deny once per symbol". The nearest observation is the first replay above,
+where a session had no LSP tool and every symbol search stayed blocked.
+
+Change. The guard records each denied symbol in a file per session under
+`~/.claude/lsp-first-guard` (`S22CHAN_LSP_GUARD_STATE` moves it). A search is
+denied when its pattern holds a symbol not yet recorded for the session, and
+passes otherwise. The denial text says to repeat the search only when the LSP
+cannot answer.
+
+Not measured. No replay ran, so it is unknown how often a session repeats the
+denied search without calling the LSP. `tests/test_lsp_first_guard.py` covers
+the repeat, a second symbol, and a second session.
