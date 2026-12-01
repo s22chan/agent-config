@@ -55,6 +55,35 @@
   jobs, uploading large artifacts or checkpoints to remote storage, or bulk
   paid API calls.
 
+## Shell
+
+- For a requested deletion of a Git-tracked path, inspect its exact status and
+  diff for uncommitted content, then use `git rm -- <path>`. Do not route tracked
+  files through `/mnt/main0/.vast_trash`.
+- For an untracked or non-versioned path, first confirm its exact scope and
+  move it into `/mnt/main0/.vast_trash` under a collision-free name. If that
+  destination rejects the move, delete the same exact target normally; do not
+  broaden or recompute the target between attempts. Treat the trash as
+  temporary, not archival; content that must be retained needs an explicit
+  durable destination.
+- When temporarily mutating tracked files (mutation testing, bisect probes), do
+  apply/run/restore in one script, assert the mutation actually applied before
+  running anything, and restore unconditionally rather than only on the success
+  path. Verify with `git status` afterward — a silently skipped mutation makes the
+  result meaningless, and a skipped restore leaves the tree dirty. Do not start
+  when unrelated work cannot be preserved.
+- Exclude `.pixi/` from filesystem and text searches by default. Search it only
+  when intentionally inspecting the Pixi environment, installed packages, or
+  environment setup.
+- Never run a blanket recursive search — text (`rg`/`grep`) or filename
+  (`find`) — over the home directory or filesystem root, such as anything
+  rooted at `/`, `~`, or `$HOME`, without first requesting explicit approval.
+  Give `find` the narrowest starting path the task needs, and narrow searches
+  to known project or task-relevant subdirectories. Read a known path directly
+  instead of searching to locate it.
+- Test bootstrap and PATH behavior with `env -i`; a new interactive shell inherits
+  exported state and is not a clean environment.
+
 ## Code prose
 
 - Before creating a source file, read the applicable project style rules and
