@@ -120,6 +120,15 @@
                 ]
             },
             {
+                "matcher": "Edit|Write|Bash",
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": "python3 -I \"$HOME/.claude/hooks/require-workflow.py\""
+                    }
+                ]
+            },
+            {
                 "matcher": "Grep|Glob|Bash",
                 "hooks": [
                     {
