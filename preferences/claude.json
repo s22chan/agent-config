@@ -133,7 +133,7 @@
                 "hooks": [
                     {
                         "type": "command",
-                        "command": "input=$(cat); cmd=$(printf '%s' \"$input\" | jq -r '.tool_input.command // empty' 2>/dev/null); dir=$(printf '%s' \"$cmd\" | awk '$1==\"cd\"{print $2}'); case \"$cmd\" in *--amend*) true;; *'git commit'*) staged=$(cd \"${dir:-.}\" 2>/dev/null && git diff --cached -- '*.py' '*.toml' '*.sh' '*.yaml' '*.yml' '*.cfg' '*.ini' '*.js' '*.ts' '*.tsx' '*.jsx' '*.rs' '*.go' '*.c' '*.cc' '*.cpp' '*.h' '*.hpp' '*.cu' '*.cuh' 2>/dev/null); printf '%s' \"$staged\" | grep -Eq '^\\+[^+].*(#|//|/\\*)' && printf '%s' '{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"additionalContext\":\"Staged diff adds comments. Check CLAUDE.md Code or run /polish-docs before committing.\"},\"suppressOutput\":true}' || true;; esac"
+                        "command": "input=$(cat); cmd=$(printf '%s' \"$input\" | jq -r '.tool_input.command // empty' 2>/dev/null); dir=$(printf '%s' \"$cmd\" | awk '$1==\"cd\"{print $2}'); case \"$cmd\" in *--amend*) true;; *'git commit'*) staged=$(cd \"${dir:-.}\" 2>/dev/null && git diff --cached -- '*.py' '*.toml' '*.sh' '*.yaml' '*.yml' '*.cfg' '*.ini' '*.js' '*.ts' '*.tsx' '*.jsx' '*.rs' '*.go' '*.c' '*.cc' '*.cpp' '*.h' '*.hpp' '*.cu' '*.cuh' 2>/dev/null); printf '%s' \"$staged\" | grep -Eq '^\\+[[:space:]]*(#[^!]|//|/\\*)|^\\+[^+].*[[:space:]]#[[:space:]]|^\\+[^+].*[;{})][[:space:]]*//' && printf '%s' '{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"additionalContext\":\"Staged diff adds comments. Check CLAUDE.md Code prose or run /polish-docs before committing.\"},\"suppressOutput\":true}' || true;; esac"
                     }
                 ]
             }
@@ -153,7 +153,7 @@
                 "hooks": [
                     {
                         "type": "command",
-                        "command": "input=$(cat); cmd=$(printf '%s' \"$input\" | jq -r '.tool_input.command // empty' 2>/dev/null); printf '%s' \"$cmd\" | grep -Eq 'git (commit|rebase)' && printf '%s' '{\"hookSpecificOutput\":{\"hookEventName\":\"PostToolUse\",\"additionalContext\":\"Review the full commit message as if read on main: describe final design, not same-branch history. Run /polish-commits for a full pass.\"},\"suppressOutput\":true}' || true"
+                        "command": "input=$(cat); cmd=$(printf '%s' \"$input\" | jq -r '.tool_input.command // empty' 2>/dev/null); printf '%s' \"$cmd\" | grep -Ev -- '--(abort|skip)' | grep -Eq '(^|[;&|(][[:space:]]*)git( +-[^ ]+( +[^-;&| ][^;&| ]*)?)* +(commit|rebase)([[:space:]]|$)' && printf '%s' '{\"hookSpecificOutput\":{\"hookEventName\":\"PostToolUse\",\"additionalContext\":\"Review the full commit message as if read on main: describe final design, not same-branch history. Run /polish-commits for a full pass.\"},\"suppressOutput\":true}' || true"
                     }
                 ]
             }
