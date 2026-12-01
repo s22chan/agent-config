@@ -111,6 +111,15 @@
                 ]
             },
             {
+                "matcher": "Skill",
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": "L=\"$HOME/.claude/skill-log.txt\"; jq -r '[(now|todate), .session_id, .cwd, .tool_input.skill]|@tsv' >> \"$L\" 2>/dev/null; chmod 600 \"$L\" 2>/dev/null; true"
+                    }
+                ]
+            },
+            {
                 "matcher": "Grep|Glob|Bash",
                 "hooks": [
                     {
