@@ -1,6 +1,6 @@
 ---
 description: Integrate upstream structural changes during or after a rebase or merge
-argument-hint: "[optional: target base; otherwise resolves upstream or remote HEAD]"
+argument-hint: "[optional: target base; otherwise resolves the remote default branch]"
 ---
 
 Apply the workflow to $ARGUMENTS.

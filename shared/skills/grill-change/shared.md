@@ -5,9 +5,11 @@ material failure mode or unsupported claim remains open.
 
 ## Establish scope and findings
 
-1. Resolve the user- or repository-named base. Otherwise use the configured
-   upstream or remote HEAD; ask when neither is authoritative. Fetch only when
-   the task permits remote-ref updates, and disclose stale-ref limitations.
+1. Resolve the user- or repository-named base. Otherwise use the repository's
+   default branch, resolved from a remote HEAD ref such as `origin/HEAD` and
+   not from the current branch's tracking upstream; ask when no default branch
+   is authoritative. Fetch only when the task permits remote-ref updates, and
+   disclose stale-ref limitations.
 2. Inspect the complete merge-base diff. Recompute scope when the file count is
    implausible, and read affected implementations, callers, configuration,
    rationale, and owning tests.

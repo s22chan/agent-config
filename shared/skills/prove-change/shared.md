@@ -6,8 +6,10 @@ proof itself.
 
 ## Resolve the comparison
 
-1. Use a base supplied by the user or repository. Otherwise resolve the target
-   from the configured upstream or remote HEAD; ask when none is authoritative.
+1. Use a base supplied by the user or repository. Otherwise resolve the
+   repository's default branch from a remote HEAD ref such as `origin/HEAD`,
+   not from the current branch's tracking upstream; ask when none is
+   authoritative.
 2. Inspect the complete merge-base diff and sanity-check its size and paths.
 3. Identify the exact shipping artifact, entry point, runtime environment, and
    final observable effect. Stop plainly when that path cannot be exercised.

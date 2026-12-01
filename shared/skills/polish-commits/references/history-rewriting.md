@@ -3,8 +3,9 @@
 ## Establish Scope and Safety
 
 1. Use a target base named by the user or repository. Otherwise resolve the
-   remote default branch from the configured upstream or remote HEAD; ask when
-   no authoritative base can be determined.
+   remote default branch from a remote HEAD ref such as `origin/HEAD`, not from
+   the current branch's tracking upstream; ask when no authoritative base can
+   be determined.
 2. Fetch when the target base or configured remote refs may be stale.
 3. Record `<old-tip>` as the original `HEAD` and `<old-base>` as
    `git merge-base <old-tip> <target-base>`. Confirm the original tip is in the

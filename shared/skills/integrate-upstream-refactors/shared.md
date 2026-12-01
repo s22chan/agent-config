@@ -6,8 +6,9 @@ behavior on top of it. Do not resolve a conflict by selecting one side wholesale
 ## Establish state
 
 Start with `git status`. Resolve a target base named by the user or repository;
-otherwise use the configured upstream or remote HEAD and ask when neither is
-authoritative.
+otherwise use the repository's default branch, resolved from a remote HEAD ref
+such as `origin/HEAD` and not from the current branch's tracking upstream, and
+ask when no default branch is authoritative.
 
 ### Rebase or merge in progress
 

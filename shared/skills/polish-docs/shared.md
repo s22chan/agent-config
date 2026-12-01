@@ -5,9 +5,10 @@ code fresh.
 
 ## Establish scope
 
-- Use a user- or repository-named base. Otherwise resolve the configured
-  upstream or remote HEAD; ask when no authoritative base exists. Review its
-  merge-base diff with `HEAD`, plus uncommitted changes.
+- Use a user- or repository-named base. Otherwise resolve the repository's
+  default branch from a remote HEAD ref such as `origin/HEAD`, not from the
+  current branch's tracking upstream; ask when no authoritative base exists.
+  Review its merge-base diff with `HEAD`, plus uncommitted changes.
 - Include Markdown, docstrings, comments, configuration prose, headers, and CLI
   help. Do not change logic, signatures, or behavior.
 - Do not use this workflow for targeted `AGENTS.md`, `CLAUDE.md`,
