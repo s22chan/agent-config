@@ -143,15 +143,16 @@ makes H100 necessary.
   from a failure in the resumed allocation, and verify whether either attempt
   reached training or wrote a usable checkpoint.
 - Treat an interactive launch and a shell-tool wait as submission, not a
-  completion callback. Capture the job ID and durable output path, and report
-  pending or running work honestly.
+  completion callback. Capture the job ID and durable output path.
 - Use a runner or generated script that records the executed command's exit
   status and emits the known completion marker only after the command ends. The
   marker must preserve that status so a completed failure cannot look successful.
-- During an active turn, poll the durable log for a known completion marker at
-  roughly 5% of requested walltime, bounded between 30 seconds and 10 minutes.
-  Then inspect the scheduler and final log once to verify completion. Do not
-  promise an automatic update after the turn ends.
+- Wait for the completion marker in the durable log under the root
+  instructions' rule for jobs the agent starts: block in waits of under four
+  minutes and monitor the job to a terminal state. Then inspect the scheduler
+  and final log once to verify completion. When the user asks for an interim
+  handoff, report the job ID, the log path, and the remaining completion check;
+  do not promise an automatic update after the turn ends.
 - When an `afterok` prerequisite reaches a terminal non-success state, treat
   `DependencyNeverSatisfied` as a failed study chain rather than an active
   queued arm. Report it immediately, and cancel or replace the dependent job
