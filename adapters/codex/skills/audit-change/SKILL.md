@@ -38,7 +38,7 @@ partition them into the fewest waves that fit; do not reduce the selected lanes,
 merge lane judgments, or count a predictable capacity shortfall as an evidence
 gap.
 
-For each wave, create one fresh default coordinator with `model: gpt-6.1-sol`,
+For each wave, create one fresh default coordinator with `model: gpt-6.2-sol`,
 `fork_turns: none`, and `high` reasoning effort. Give it the fixed scope index,
 the assigned lane or shard delegations, this skill's path, and tell it to make
 no judgments of its own. It dispatches all assigned fresh judgment agents
@@ -52,7 +52,7 @@ report that infrastructure blocker. Do not reuse a completed context or weaken
 lane isolation to work around it.
 
 Create one fresh judgment agent per selected lane or decision-owner shard with
-`model: gpt-6.1-sol`, `fork_turns: none`, and `high` reasoning effort. Never use
+`model: gpt-6.2-sol`, `fork_turns: none`, and `high` reasoning effort. Never use
 a higher reasoning effort for this workflow. Give each agent the compact scope
 index and its lane-local evidence paths. Keep all dispatches within the shared
 reviewer and evidence budgets. Construct every delegation with the same review
