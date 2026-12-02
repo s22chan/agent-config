@@ -81,6 +81,24 @@
   Give `find` the narrowest starting path the task needs, and narrow searches
   to known project or task-relevant subdirectories. Read a known path directly
   instead of searching to locate it.
+- When a search must find every match, read its complete output. Do not cap it
+  with `head`, `tail`, `-m`, or a result limit. When the tool shortens the
+  output or saves it to a file, read the saved file or rerun narrower parts
+  before concluding. When the output is too long, narrow the pattern or split
+  the paths and run each part to completion. A search that samples examples or
+  locates one known target may be capped.
+- An exclusion filter on such a search hides lines the same way a cap does.
+  Exclude paths with the search tool's own path arguments. A second command
+  that filters the results by text also sees the `path:line:` prefix, so a word
+  that appears in a path removes every match under that path, and a word that
+  appears beside a real match removes that match too. Check what the filter
+  removed, for example by counting lines before and after, before relying on
+  it.
+- A tool that reads only some files or forms, such as a parser, a type checker,
+  a file-type filter, or a single-line pattern, clears only what it reads.
+  Before reporting that nothing remains, run a plain-text search for the bare
+  name over every tracked file, and account for each hit as reported or
+  excluded for a stated reason. Report what no search reached as unchecked.
 - Test bootstrap and PATH behavior with `env -i`; a new interactive shell inherits
   exported state and is not a clean environment.
 

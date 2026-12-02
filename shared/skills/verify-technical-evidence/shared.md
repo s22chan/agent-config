@@ -56,8 +56,8 @@ Construct verification inputs so every relevant branch or bin runs. Do not rely
 on random coverage or comparisons that silently skip empty or NaN cases.
 
 An exhaustive conclusion requires an exhaustive search. Enumerate candidate
-mechanisms, do not truncate results, and account for indirect calls, unpacking,
-dictionaries, `**kwargs`, and later-derived task lists or summaries. Recheck
+mechanisms and account for indirect calls, unpacking, dictionaries,
+`**kwargs`, and later-derived task lists or summaries. Recheck
 exclusions when later changes touch an excluded area, and report which
 mechanisms were covered.
 
