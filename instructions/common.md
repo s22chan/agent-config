@@ -144,23 +144,26 @@
   mechanism. If a comment already captures the non-obvious invariant, keep it
   unchanged; when only a label or step number becomes stale, remove only that
   stale text unless the prose has a material accuracy defect.
-- When variants, including authority/fallback paths, have different observable
-  outputs, document each branch's contract instead of promoting one variant's
-  behavior to an umbrella claim. For a fallback, name the primary authority,
-  trigger, limited effect, and any operation it cannot authorize.
-- Write a docstring as an explanation a caller can follow, not a catalog of
-  implementation facts. Start with the operation's purpose, then include only
-  non-obvious context needed to use it. After drafting, check each explanatory
-  paragraph separately: every sentence must develop the same point through
-  purpose, sequence, or cause. Move independent details to appropriate reference
-  sections or omit them when the code makes them clear. Leave existing correct
-  prose untouched unless the code change makes it inaccurate.
+- State the outcome shared by variants once. Describe each difference where it
+  changes the caller's result, side effects, or next action. For a fallback,
+  name the primary authority, trigger, limited effect, and any operation it
+  cannot authorize.
+- Before drafting a docstring, trace the caller-visible results of each path,
+  including persisted values and effects that survive failure. Use that trace
+  as drafting notes. Start with the purpose and the shared contract. Add a
+  difference only when it changes what the caller gets, how to interpret it,
+  or what to do next. Keep differences in the inputs or bounds behind a
+  reported value when those differences change its meaning. For a failure,
+  state the condition under which an effect persists. In the final pass,
+  delete each sentence the caller can lose without losing one of these facts.
+  Give each paragraph one point and state each fact in one place. Leave
+  existing correct prose untouched unless the code change makes it inaccurate.
 - Write comments and docstrings in the short, ordinary sentences the
-  Communication rules ask for. Say what the code does in the order it happens,
-  with a named actor and the literal verb, and state a limit or exclusion as its
-  own sentence naming the case. Do not use a verdict or label word, such as
-  "handled", "supported", or "robust", where the action can be stated; use a
-  technical term only when readers of that API already use it.
+  Communication rules ask for. Use a named actor and a literal verb. Describe
+  the order of operations when the order matters to the reader. State a limit
+  or exclusion in its own sentence naming the case. State the action with a
+  verb such as "skip" or "retry". Use a technical term when readers of that
+  API already use it.
 - Before handing off a change that adds or rewrites comments or docstrings,
   review that prose with the `polish-docs` workflow, limited to the prose the
   change adds or rewrites.

@@ -32,6 +32,9 @@ code fresh.
 4. **Sparseness:** remove mechanics recoverable from code and match the file's
    established markup, comment, and docstring conventions.
 
+Check each sentence against the code paths. If a claim holds only on some
+paths, name the condition.
+
 Choose the reader before editing; default to a senior engineer fluent in the
 stack but new to this component. For that reader, say what the code is for in
 plain words before naming the rule, field, or threshold it applies, and gloss
