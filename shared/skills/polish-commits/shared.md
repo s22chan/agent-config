@@ -37,11 +37,13 @@ message against each rule that applies to the commit and fix every miss.
 - Use plain, concrete language. Prefer short sentences and familiar words;
   keep technical terms only when they name the concept precisely.
 - In any commit, define a term the change introduces, such as a category,
-  label, state, or mode, in the body before using it, in words a reader who has
-  not seen the diff can follow. When the change adds a closed set of values,
-  such as an enum or a fixed list of labels, state the condition for each value,
-  one item per value. Compare the body against each added value, not against
-  the diff's overall purpose.
+  label, state, mode, metric, or output, in the body before using it, in words
+  a reader who has not seen the diff can follow. When the change adds a closed
+  set of values, such as an enum or a fixed list of labels, state the condition
+  for each value, one item per value. Compare the body against each added
+  value, not against the diff's overall purpose. For a measured or reported
+  value, say what it counts, including work a reader would not expect from its
+  name.
 - Open the body with the reason the commit exists. The reason takes one of
   three forms, chosen by what the commit does. Write that form and nothing
   else in the opening paragraph.
@@ -69,8 +71,9 @@ message against each rule that applies to the commit and fix every miss.
     not do, and neither carries a clause joined by "but" or "so". The two
     facts are the whole reason: a reader who knows what was there and what was
     added needs no sentence about what was absent before or what the addition
-    makes possible. Count the sentences in the opening paragraph before
-    committing; there are exactly two. For example:
+    makes possible. Later paragraphs do not add one either. Count the
+    sentences in the opening paragraph before committing; there are exactly
+    two. For example:
 
         `export_report` writes the monthly report as a CSV file. This
         commit adds `--compress`, which writes the same file gzipped.
@@ -101,9 +104,14 @@ message against each rule that applies to the commit and fix every miss.
   shipped solution and why it addresses the failure or serves the purpose the
   opening gave; then report verified results and their scope; finally list the
   owning checks. Do not state a benchmark delta before the reader knows what
-  change produced it. Include relevant preconditions, triggers, failures, and
-  resulting invariants where they support that sequence. Remove draft,
-  debugging, review, and same-branch history.
+  change produced it. Remove draft, debugging, review, and same-branch
+  history.
+- Treat the body as a reviewer index, not a design document. State each
+  shipped behavior as the result a caller or operator observes. Leave out
+  how the code produces it (data structures, hook names, call order,
+  handled edge cases) unless the reader needs it to use or interpret the
+  result. Give each owning check one sentence: its name and the behavior
+  it covers, not how it is built or which mutations fail it.
 - When a change adapts supported behavior to a different or reduced capability
   set, state the overall adaptation strategy before low-level mechanics. Name
   material capability differences with their exact metric, API, event, or
@@ -111,9 +119,7 @@ message against each rule that applies to the commit and fix every miss.
   each unavailable capability that affects observable behavior, distinguish an
   equivalent replacement, partial coverage through another signal, and
   explicit disablement when no reliable replacement exists. State what partial
-  coverage retains without presenting it as equivalent. Omit query, join, and
-  control-flow detail unless it is needed to explain correctness or the
-  supported contract.
+  coverage retains without presenting it as equivalent.
 - When a change narrows or removes a compatibility behavior, identify the
   current supported consumer, explain why that path is unaffected, and name
   the direct evidence and its scope. Labels such as unused, legacy, strict, or
@@ -127,7 +133,7 @@ message against each rule that applies to the commit and fix every miss.
   or tool identity when it adds no causal evidence.
 - Scope every claim to verified behavior. Cite the owning behavioral test,
   benchmark, or other direct check that establishes it; otherwise identify the
-  evidence as not run or the claim as unverified.
+  evidence as not run, the check as not committed, or the claim as unverified.
 - At the result step for a performance, capacity, or resource change, lead with
   the primary verified delta, measured on the exact committed patch, and cover
   every measurement dimension explicitly requested for the change. Include
@@ -153,10 +159,6 @@ message against each rule that applies to the commit and fix every miss.
   body in a temporary message file; inspect that exact file, then create the
   commit with `git commit -F`. Do not use `git commit -m` as a shortcut, even
   when the subject seems self-explanatory.
-- Treat the body as a reviewer index, not a design document. Unless the user or
-  repository requires another format, keep it to the goal, the shipped behavior,
-  and the evidence a reviewer needs, citing the few owning tests that establish
-  it.
 
 ## Verify
 
