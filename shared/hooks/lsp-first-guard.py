@@ -6,8 +6,9 @@ symbol (a name the LSP can resolve) and whose target can include Python files.
 A symbol is a name with an underscore or an uppercase letter that the repository
 defines as a `def` or `class`. Everything else passes: literals, phrases, config
 and docs, non-Python globs, and names the repository does not define (keyword
-arguments, library methods). Lexical, not a shell parser: a call it cannot parse
-is allowed.
+arguments, library methods), and a `git grep` of a named commit, which the LSP
+cannot answer because it indexes the working tree. Lexical, not a shell parser:
+a call it cannot parse is allowed.
 
 Each symbol is denied once per session. A repeat of the search passes, so a
 session whose LSP cannot answer is delayed by one call. Set LSP_FIRST_GUARD=off
@@ -97,6 +98,18 @@ def targets_non_python(glob, type_, paths):
     return bool(paths) and all(NON_CODE_PATH.search(p) for p in paths)
 
 
+def names_commit(words, cwd):
+    """True when a word before `--` is a commit, alone or as `commit:path`."""
+    for word in words[: words.index("--")] if "--" in words else words:
+        revision = word.split(":", 1)[0]
+        if revision and subprocess.run(
+            ["git", "rev-parse", "--verify", "-q", "--end-of-options", f"{revision}^{{commit}}"],
+            cwd=cwd, capture_output=True, timeout=5,
+        ).returncode == 0:
+            return True
+    return False
+
+
 def deny(symbols):
     names = ", ".join(sorted({name for name, _ in symbols}))
     lookup = any(is_definition for _, is_definition in symbols)
@@ -163,7 +176,10 @@ def shell_tokens(command):
 
 
 def bash_searches(command):
-    """Yield (pattern, glob, type, paths) for each grep-like segment."""
+    """Yield (pattern, glob, type, paths, revision_words) for each grep-like segment.
+
+    `revision_words` holds the words that may name a commit, which only `git grep` accepts.
+    """
     tokens = shell_tokens(command)
     if tokens is None:
         return
@@ -181,7 +197,8 @@ def bash_searches(command):
             current.append(token)
     segments.append((current, piped))
     for words, piped in segments:
-        if words[:1] == ["git"] and "grep" in words[1:3]:
+        git_grep = words[:1] == ["git"] and "grep" in words[1:3]
+        if git_grep:
             words = words[words.index("grep"):]
         if not words or os.path.basename(words[0]) not in SEARCH_COMMANDS:
             continue
@@ -205,7 +222,11 @@ def bash_searches(command):
             pattern, positional = positional[0], positional[1:]
         if pattern and not (piped and not positional):
             # A search reading a pipe has no file target, so it cannot be a code search.
-            yield pattern, glob, type_, positional
+            revision_words = []
+            if git_grep:
+                before_paths = words[1 : words.index("--")] if "--" in words else words[1:]
+                revision_words = [word for word in positional if word in before_paths]
+            yield pattern, glob, type_, positional, revision_words
 
 
 def main():
@@ -221,7 +242,7 @@ def main():
     searches = []
     if tool == "Grep":
         searches.append((str(tool_input.get("pattern", "")), tool_input.get("glob"),
-                         tool_input.get("type"), [tool_input.get("path")]))
+                         tool_input.get("type"), [tool_input.get("path")], []))
     elif tool == "Glob":
         glob = str(tool_input.get("pattern", ""))
         # A symbol-shaped filename search (`*create_submitit_executor*`) bypasses the Grep guard.
@@ -233,8 +254,8 @@ def main():
         return
     elif tool == "Bash":
         searches.extend(bash_searches(str(tool_input.get("command", ""))))
-    for pattern, glob, type_, paths in searches:
-        if not pattern or targets_non_python(glob, type_, paths):
+    for pattern, glob, type_, paths, revision_words in searches:
+        if not pattern or targets_non_python(glob, type_, paths) or names_commit(revision_words, cwd):
             continue
         symbols = pattern_symbols(pattern, cwd)
         if symbols:

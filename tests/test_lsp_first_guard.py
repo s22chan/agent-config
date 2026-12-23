@@ -144,6 +144,21 @@ class LspFirstGuardTest(unittest.TestCase):
         ):
             self.assertEqual(decision[0], "allow")
 
+    def test_allows_git_grep_of_a_named_commit_only(self):
+        for command in (
+            "git grep -n create_submitit_executor HEAD",
+            "git grep -n create_submitit_executor HEAD -- '*.py'",
+            "git grep -e create_submitit_executor HEAD:mod.py",
+        ):
+            self.assertEqual(self.bash(command)[0], "allow", command)
+        for command in (
+            "git grep -n create_submitit_executor mod.py",
+            "git grep -n create_submitit_executor -- HEAD",
+            "git grep -n create_submitit_executor no_such_revision",
+            "rg create_submitit_executor HEAD",
+        ):
+            self.assertEqual(self.bash(command)[0], "deny", command)
+
     def test_a_filter_on_another_commands_output_is_allowed_whatever_follows_it(self):
         for decision in (
             self.bash('git log 2>&1 | grep -E "Passed|create_submitit_executor|rror"; echo done'),
