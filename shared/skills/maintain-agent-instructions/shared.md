@@ -122,6 +122,21 @@ inputs and equal sample counts, and report the counts, not a verdict. When the u
 well above zero, a few samples per arm cannot separate a modest effect from
 chance. Say so, and ask before running a test large enough to.
 
+## Carry the replay to a decision
+
+Before the first run, name the decision the replay should settle and what
+observation would settle it. When one step supplies input to another, inspect
+what each step received and produced. If both rule versions miss the outcome,
+hold the later step fixed and supply the missing input to check whether it
+changes the result. Score that check separately from whether the proposed rule
+produces the input.
+
+Run the next authorized check in the same request while it can change the
+decision. If the evidence points to a materially different revision, test it
+within the authorized scope. Report which changes the evidence supports,
+which to drop, and any missing evidence or authorization that prevents a
+decision.
+
 ## Record the scenario
 
 A commit that adds, changes, or removes a rule records the scenario behind it,
