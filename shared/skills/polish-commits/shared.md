@@ -36,6 +36,11 @@ message against each rule that applies to the commit and fix every miss.
   exception.
 - Use plain, concrete language. Prefer short sentences and familiar words;
   keep technical terms only when they name the concept precisely.
+- Write the name of each thing a sentence is about, in the opening as well as
+  later, even when the subject line already names it. Do not make the reader
+  look up what a count or a pronoun stands for, as in "two helpers" or "the
+  other one". A count may stand beside the names. When there are too many to
+  list, say what defines the group.
 - In any commit, define a term the change introduces, such as a category,
   label, state, mode, metric, or output, in the body before using it, in words
   a reader who has not seen the diff can follow. When the change adds a closed
