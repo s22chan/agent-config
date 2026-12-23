@@ -43,8 +43,16 @@ Map shared workflows to these Claude skills and commands:
 Create one fresh contained `audit-reviewer-high` agent per selected lane or
 decision-owner shard. Never resume a reviewer for a different lane and never
 raise reviewer effort above high. Launch all reviewers together as foreground
-agents in a single message and wait for every one to return, so their results
-return to this isolated coordinator instead of the invoking session. Report-only
+agents in a single message, passing `run_in_background: false` on each call, and
+wait for every one to return, so their results return to this isolated
+coordinator instead of the invoking session. A reviewer that launches in the
+background anyway and stops without a hand-back sends this coordinator nothing.
+While any hand-back is pending, check that reviewer's transcript after each wait
+of at most four minutes. It has finished when any entry calls
+`SubagentHandback`, whatever the last line is. It has stopped when it has no such
+call and either has used its `maxTurns` turns (distinct assistant `message.id`) or
+has not changed for ten minutes. Relaunch it once, then report its lane as not
+covered. Report-only
 review and this batch wait are exempt from the personal five-minute subagent
 execution limit. Return one merged result rather than waking the invoking
 session for each lane. A batch wait can still outlast the coordinator's cache
@@ -110,7 +118,10 @@ it does not change the evidence each reviewer receives.
 
 Do not ask a reviewer to search for its rubric. Keep the root responsible for
 scope resolution, final verification, and merging. Use each foreground agent's
-final response as its result. Confirm that every reviewer has stopped before a
+final response as its result. As soon as the last one is in, and before checking
+any of them, write the merged findings to `report.md` in the evidence directory,
+then update that file as checks settle, so reaching the turn limit still leaves a
+report. Confirm that every reviewer has stopped before a
 mutation probe.
 
 A direct interactive `/audit` has no access to a hard dollar meter. For a

@@ -6,7 +6,7 @@ effort: high
 tools: Read, Grep, Glob
 permissionMode: plan
 omitClaudeMd: true
-maxTurns: 12
+maxTurns: 30
 ---
 
 Audit the assigned lane independently and return only verified findings. Read
