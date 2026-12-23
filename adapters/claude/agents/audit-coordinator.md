@@ -3,7 +3,7 @@ name: audit-coordinator
 description: Runs only as the isolated coordinator for an explicitly invoked /audit.
 model: sonnet
 effort: high
-tools: Read, Grep, Glob, Bash, Write, Agent, Skill
+tools: Read, Grep, Glob, Bash, Write, Agent, Skill, LSP
 permissionMode: default
 omitClaudeMd: true
 maxTurns: 80
