@@ -93,6 +93,9 @@ ordering failure when one exists. If the predecessor does not exist yet, verify
 how its contents are derived and state that execution against the final result
 remains unverified.
 
+When the user clarifies a supported deployment requirement, reassess affected
+findings at the same audited revision.
+
 No lane may use a predicted call site as a finding's trigger. When a consumer
 is quotable in the diff, base, or a resolved successor included in the evidence
 packet, quote it; otherwise ground the finding in the audited code's behavior
@@ -189,6 +192,10 @@ tags.
   excerpts for the decision at hand. When the caller is established, follow
   the unresolved calls into their implementations. Record each exact link the
   available source cannot establish.
+- When a change starts a workload or prepares its runtime, trace the
+  executable, inherited environment, and setup commands through to the
+  workload process. Include the runtime settings and hooks that govern the
+  launch, even when their definitions are outside the diff.
 - When changed code sends or receives values across a process or service
   boundary, or serializes values for storage, trace the shipped representation
   before dispatch: application objects, selected serializer and format version,
