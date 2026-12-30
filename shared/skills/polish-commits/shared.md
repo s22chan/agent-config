@@ -117,6 +117,12 @@ message against each rule that applies to the commit and fix every miss.
   handled edge cases) unless the reader needs it to use or interpret the
   result. Give each owning check one sentence: its name and the behavior
   it covers, not how it is built or which mutations fail it.
+- Keep the reason for a choice apart from the evidence for it. When a reader
+  would expect a different mechanism, name that mechanism and say in one short
+  sentence why it was not used. For a chosen value, say in one short sentence
+  what the comparison found. Do not extend either sentence with the experiment
+  behind it. Report an experiment worth keeping with the verified results, in
+  its own sentences: what was run and what each version did.
 - When a change adapts supported behavior to a different or reduced capability
   set, state the overall adaptation strategy before low-level mechanics. Name
   material capability differences with their exact metric, API, event, or
