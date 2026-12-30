@@ -2,7 +2,8 @@
 """PreToolUse hook: deny an edit or a commit once when a workflow that covers it is not loaded.
 
 Covered calls: an edit to a Python file, to an agent instruction file, or to
-training code, and a commit.
+training code, and a commit. Compaction removes a loaded workflow's rules from
+the conversation, so only a load since the last compaction counts.
 
 Reads the hook input on stdin. Set S22CHAN_WORKFLOW_GATE_STATE to change where
 the one-denial markers are kept.
@@ -26,6 +27,7 @@ INSTRUCTION_PATH = re.compile(
 TRAINING_WORD = re.compile(
     r"(?<![a-z])(train(er|ing)?s?|optim(izer)?s?|loss(es)?|checkpoint(s|ing)?|ckpt|grad(ient)?s?|ddp|samplers?|callbacks?)(?![a-z])"
 )
+COMPACTION = re.compile(r'"subtype"\s*:\s*"compact_boundary"')
 COMMIT = re.compile(r"(^|[;&|(]\s*)git( +-\S+( +[^-;&| ]\S*)?)* +commit(\s|$)")
 
 
@@ -65,22 +67,25 @@ def main():
     except OSError:
         # Without a transcript the hook cannot tell, so it does not block.
         return
+    *compacted, current = COMPACTION.split(transcript)
     state = Path(os.environ.get("S22CHAN_WORKFLOW_GATE_STATE", Path.home() / ".claude" / "workflow-gate"))
     session = event.get("session_id", "unknown")
-    # Deny once per session and workflow: a session that cannot load the
-    # workflow is delayed by one call, not stopped.
+    # Deny once per workflow until the next compaction: a session that cannot
+    # load the workflow is delayed by one call, not stopped.
+    denials = {workflow: state / f"{session}.{len(compacted)}.{workflow}" for workflow in needed}
     missing = [
-        workflow
-        for workflow in needed
-        if not loaded(transcript, workflow) and not (state / f"{session}.{workflow}").exists()
+        workflow for workflow in needed if not loaded(current, workflow) and not denials[workflow].exists()
     ]
     if not missing:
         return
     state.mkdir(parents=True, exist_ok=True)
     for workflow in missing:
-        (state / f"{session}.{workflow}").touch()
+        denials[workflow].touch()
     names = ", ".join(f"`{workflow}`" for workflow in missing)
-    reason = f"Not loaded in this session: {names}. Load each with the Skill tool, apply it, then retry this call."
+    reason = (
+        f"Not loaded since this conversation started or was last compacted: {names}. "
+        "Load each with the Skill tool, apply it to this call, then retry."
+    )
     print(json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny", "permissionDecisionReason": reason}}))
 
 

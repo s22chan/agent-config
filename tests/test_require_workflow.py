@@ -20,6 +20,9 @@ def skill_load(name):
     return json.dumps({"type": "assistant", "message": message}, separators=(",", ":")) + "\n"
 
 
+COMPACTION = json.dumps({"type": "system", "subtype": "compact_boundary"}, separators=(",", ":")) + "\n"
+
+
 class RequireWorkflowTest(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
@@ -93,6 +96,16 @@ class RequireWorkflowTest(unittest.TestCase):
         self.assertEqual([], self.denied_workflows(SOURCE_EDIT))
         self.assertEqual(self.denied_workflows(COMMIT), ["polish-commits"])
         self.assertEqual(self.denied_workflows(SOURCE_EDIT, session="s2"), ["design-python-code"])
+
+    def test_compaction_requires_loading_the_workflow_again(self):
+        self.assertEqual(self.denied_workflows(COMMIT), ["polish-commits"])
+        with self.transcript.open("a") as transcript:
+            transcript.write(skill_load("polish-commits") + COMPACTION)
+        self.assertEqual(self.denied_workflows(COMMIT), ["polish-commits"])
+        self.assertEqual([], self.denied_workflows(COMMIT))
+        with self.transcript.open("a") as transcript:
+            transcript.write(COMPACTION + skill_load("polish-commits"))
+        self.assertEqual([], self.denied_workflows(COMMIT))
 
     def test_names_only_the_workflows_still_missing(self):
         with self.transcript.open("a") as transcript:

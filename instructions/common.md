@@ -263,7 +263,8 @@
 
 - Before creating, amending, or rewriting a commit, load the `polish-commits`
   workflow by invoking it; its message and verification rules are not in
-  context until it is loaded.
+  context until it is loaded. Load it again before drafting a message when the
+  conversation was compacted after the last load.
 - Target 200 changed lines per review branch, with a maximum of 400. Count
   additions plus deletions against its declared review base, including tests,
   documentation, and handwritten migrations. Exclude mechanically generated
